@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema personalizado para BiometricPromptActivity con barra de navegación transparente -->
+    <style name="BiometricPromptTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <!-- Hacer la barra de navegación completamente transparente (API 21+) -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Hacer la barra de estado transparente también -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- Forzar que las barras del sistema se dibujen (necesario para transparencia en API 21+) -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <!-- Permitir que el contenido se extienda debajo de las barras del sistema (API 28+) -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

@@ -1,0 +1,8 @@
+<platform xmlns="http://ns.adobe.com/air/extension/22.0">
+    <packagedDependencies>
+        <packagedDependency>biometric-1.1.0.jar</packagedDependency>
+    </packagedDependencies> 
+    <packagedResources>
+
+    </packagedResources>
+</platform>

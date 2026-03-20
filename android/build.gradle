@@ -1,0 +1,102 @@
+plugins {
+    id 'com.android.library' version '7.4.2'
+}
+
+android {
+    compileSdkVersion 33
+    buildToolsVersion "33.0.0"
+
+    defaultConfig {
+        minSdkVersion 23
+        targetSdkVersion 33
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            manifest.srcFile 'AndroidManifest.xml'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
+}
+
+tasks.register('assembleJar') {
+    dependsOn 'createJar'
+}
+
+task jar(type: Jar) {
+    from android.sourceSets.main.java.srcDirs
+    archiveClassifier.set('sources')
+}
+
+task createJar(type: Copy) {
+    from('build/intermediates/aar_main_jar/release/')
+    into('build/libs/')
+    include('classes.jar')
+    rename('classes.jar', 'BiometricExtension.jar')
+}
+
+createJar.dependsOn 'assembleRelease'
+
+def dependencyOutputDir = file("$buildDir/aneDependencies")
+
+tasks.register('collectAneDependencies') {
+    dependsOn 'assembleRelease'
+    doLast {
+        if (dependencyOutputDir.exists()) {
+            dependencyOutputDir.deleteDir()
+        }
+        dependencyOutputDir.mkdirs()
+
+        configurations.releaseRuntimeClasspath.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+            def incomingFile = artifact.file
+            def groupPrefix = artifact.moduleVersion.id.group.replace('.', '_')
+            def baseName = "${groupPrefix}.${artifact.name}-${artifact.moduleVersion.id.version}.jar"
+
+            if (incomingFile.name.endsWith('.aar')) {
+                def tempDir = new File(dependencyOutputDir, "${artifact.name}-${artifact.moduleVersion.id.version}")
+                tempDir.mkdirs()
+                copy {
+                    from zipTree(incomingFile)
+                    into tempDir
+                }
+                def classesJar = new File(tempDir, "classes.jar")
+                if (classesJar.exists()) {
+                    copy {
+                        from classesJar
+                        into dependencyOutputDir
+                        rename { baseName }
+                    }
+                }
+                tempDir.deleteDir()
+            } else if (incomingFile.name.endsWith('.jar')) {
+                copy {
+                    from incomingFile
+                    into dependencyOutputDir
+                    rename { baseName }
+                }
+            }
+        }
+    }
+}
+
